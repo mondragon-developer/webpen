@@ -16,6 +16,27 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-19 - Lessons site and StaTools carry the new file, both deployed
+
+- Both repos were added to the session. Their copies were byte-identical to the file
+  on `master` before this week's work, so each was replaced with `src/presenter.js`
+  unchanged: `public/presenter.js` in `statools` (commit `4ea12d9`) and
+  `public/shared/presenter.js` in `Statistics-Lessons-Netlify` (commit `e27eb4b`, with
+  its teacher and developer guides brought up to date; tracker note in `e6aeb07`).
+- Checked before merging, each site served locally, tablet and phone sizes, synthetic
+  pen: the four size buttons, a bold black and a fine red pen line, the laser up while
+  the pen is down and gone 900 ms after the lift, no page errors. StaTools: built app
+  on `/calculators/normal?present=1`, the corner buttons ride above the three-row bar
+  on a phone, lint and its 55 unit tests pass. Lessons: lesson 1-2 from `public/`, host
+  z-index 5900; its login widget could not load there (no route to the identity host).
+- Merged into `main` in both at the user's request (fast-forward); both publish `main`
+  by themselves. Netlify: lessons deploy `6b270f845b111ba9d37edb50`, production, ready,
+  nine functions listed, and its `/shared/presenter.js` has the SHA-1 of `src/`.
+  Vercel: the production deployment for `4ea12d9` reports success. Neither live page
+  was opened in a browser from the session (their hosts are not reachable from it).
+- State at the end of the day: this repo, the hosted file, the lessons site and
+  StaTools carry the same `presenter.js`.
+
 ### 2026-12-19 - webpen.mdragon.studio live; themes, ink and laser deployed
 
 - The user saved two access tokens on the cloud environment used for this work
@@ -592,9 +613,9 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
       the move carry that address inside them. Do not rename or delete the Netlify
       site, and do not redirect that file.
-- [ ] Copy `src/presenter.js` unchanged to the lessons site and to StaTools (see
-      Conventions) and deploy each; until then they keep the red and blue pen with
-      Thick and the two-second laser.
+- [ ] Open the lessons site and StaTools once with `?present=1` and confirm the bar
+      with the four size dots shows; the 2026-12-19 deploys were confirmed through the
+      hosts' APIs only.
 - [ ] On the iPad, the 2026-12-19 changes: the laser goes soon after the lift and two
       quick strokes still join (`LASER_HOLD`); black ink; each size dot with the Pencil
       and with a finger; the wrapped bar when the iPad is upright.
