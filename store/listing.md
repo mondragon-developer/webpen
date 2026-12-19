@@ -9,7 +9,7 @@ Name: WebPenPresenter
 
 Summary (132 characters max):
 
-Laser pointer, highlighter, pen and fading quick notes over any web page, so a screen share shows what you point at and write.
+Laser pointer, highlighter, pen and shapes over any web page, so a screen share shows what you point at and write.
 
 Description:
 
@@ -19,11 +19,12 @@ teach from a browser: a textbook site, a calculator, a slide deck, a news articl
 
 Tools:
 
-- Laser: a red dot with a fading trail. Press and write, and the strokes stay together
-  as a quick note that fades two seconds after you lift. A quick tap presses the button
-  under the dot, so you can point and click with the same pen.
+- Laser: a red dot with a trail that stays while the pen touches the screen and is gone
+  about half a second after you lift. A quick tap presses the button under the dot, so
+  you can point and click with the same pen.
 - Mark: a translucent yellow highlighter that stays until you clear it.
-- Pen: a red or blue line that stays until you clear it; Thick doubles its width.
+- Pen: a red, blue or black line that stays until you clear it, in four sizes from a
+  hairline to a bold stroke, one tap each.
 - Box and Oval: drag corner to corner for a rectangle or an ellipse; nearly even sides
   snap to a square or a circle, and Fill tints the inside.
 - Erase: rub out part of a line, or a whole shape.

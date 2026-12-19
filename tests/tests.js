@@ -1,6 +1,7 @@
 const L = require("./lib");
 const RED = (p) => p && p[0] > 200 && p[1] < 100 && p[3] > 0;
 const BLUE = (p) => p && p[2] > 200 && p[0] < 100 && p[3] > 0;
+const BLACK = (p) => p && p[0] < 60 && p[1] < 60 && p[2] < 60 && p[3] > 200;
 const CLEAR = (p) => p && p[3] === 0;
 const out = [];
 const log = (name, ok, info) => { out.push({ name, ok, info }); console.log((ok ? "PASS " : "FAIL ") + name + (info ? "  " + JSON.stringify(info) : "")); };
@@ -55,6 +56,11 @@ async function drawTests(page, name, origin) {
   await clickBar(page, "Laser");
 }
 
+async function toRed(page) {
+  const color = () => page.evaluate(() => document.querySelector(".presenter-host").shadowRoot.querySelector(".presenter-color").textContent.trim());
+  for (let i = 0; i < 3 && (await color()) !== "Red"; i++) await clickShadow(page, ".presenter-color");
+}
+
 // The fill is the pen color at FILL_ALPHA, so it passes RED too; only alpha tells it apart.
 const TINT = (p) => p && p[0] > 200 && p[3] > 30 && p[3] < 90;
 
@@ -63,10 +69,9 @@ async function shapeTests(page, name) {
   const drag = (a, b) => L.pen(page, [a, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, b]);
   // Every pen lift in any mode restarts the laser hold, so the note drawTests wrote at
   // y 300 is still up; let it fade before reading pixels there.
-  await L.settle(page, 2600);
+  await L.settle(page, 900);
   // drawTests leaves the color on blue
-  const blue = await page.evaluate(() => Array.from(document.querySelector(".presenter-host").shadowRoot.querySelectorAll("button")).some((b) => b.textContent.trim() === "Blue"));
-  if (blue) await clickBar(page, "Blue");
+  await toRed(page);
   await clickBar(page, "Box");
   await drag({ x: ox, y: oy }, { x: ox + 100, y: oy + 60 });
   await L.settle(page, 100);
@@ -118,6 +123,81 @@ async function shapeTests(page, name) {
   await clickBar(page, "Laser");
 }
 
+const inkBar = (page) => page.evaluate(() => {
+  const root = document.querySelector(".presenter-host").shadowRoot;
+  const sizes = Array.from(root.querySelectorAll("button[data-size]"));
+  const color = root.querySelector(".presenter-color");
+  return { color: color ? color.textContent.trim() : null, sizes: sizes.map((b) => b.dataset.size),
+           pressed: sizes.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.size),
+           named: sizes.every((b) => !!b.getAttribute("aria-label") && !!b.title),
+           boxes: sizes.map((b) => { const r = b.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); }) };
+});
+
+// Pen colors and line sizes. Starts and ends on Laser, red, the normal size.
+async function inkTests(page, name) {
+  const ox = 300, oy = 300;
+  const line = (y) => L.pen(page, [{ x: ox, y }, { x: ox + 30, y }, { x: ox + 60, y }]);
+  await clickBar(page, "Clear");
+  await toRed(page);
+  const b = await inkBar(page);
+  const walk = [b.color];
+  await clickBar(page, "Pen");
+  for (let i = 0; i < 3; i++) {
+    await clickShadow(page, ".presenter-color");
+    walk.push((await inkBar(page)).color);
+    if (walk[walk.length - 1] === "Black") { await line(oy); await L.settle(page, 100); }
+  }
+  log(name + ": the color button walks red, blue, black and back to red", walk.join(",") === "Red,Blue,Black,Red", { walk });
+  const black = await L.pixel(page, ox + 30, oy);
+  log(name + ": black pen paints black", BLACK(black), { black });
+  log(name + ": four line sizes, each a named button of its own, normal chosen at first", b.sizes.join(",") === "fine,normal,thick,bold" && b.pressed.join(",") === "normal" && b.named && b.boxes.every((s) => s.split("x").every((n) => Number(n) >= 32)), b);
+  const rows = [], pressed = [];
+  for (let i = 0; i < b.sizes.length; i++) {
+    await clickShadow(page, 'button[data-size="' + b.sizes[i] + '"]');
+    pressed.push((await inkBar(page)).pressed.join("+"));
+    await line(oy + 60 + i * 50);
+    await L.settle(page, 100);
+    rows.push(await L.inkedRows(page, ox + 30, oy + 60 + i * 50, 20));
+  }
+  const want = [[1, 2], [3, 4], [6, 8], [11, 13]];
+  log(name + ": one tap picks a size, from a hairline to a bold line", rows.every((r, i) => r >= want[i][0] && r <= want[i][1]) && pressed.join(",") === b.sizes.join(","), { rows, pressed });
+  await clickBar(page, "Mark");
+  await line(oy + 320);
+  await L.settle(page, 100);
+  const mark = await L.inkedRows(page, ox + 30, oy + 320, 40);
+  await clickShadow(page, 'button[data-size="fine"]');
+  await line(oy + 400);
+  await L.settle(page, 100);
+  const fineMark = await L.inkedRows(page, ox + 30, oy + 400, 40);
+  log(name + ": the size also sets the highlighter, bold and fine", mark >= 44 && mark <= 50 && fineMark >= 10 && fineMark <= 14, { mark, fineMark });
+  await clickShadow(page, 'button[data-size="normal"]');
+  await clickBar(page, "Clear");
+  await clickBar(page, "Laser");
+}
+
+// The laser note stays while the pen touches and goes soon after it lifts; it keeps its
+// own width whatever line size is chosen. Starts and ends on Laser.
+async function laserTests(page, name) {
+  const ox = 300, oy = 500;
+  await clickBar(page, "Laser");
+  await clickShadow(page, 'button[data-size="bold"]');
+  await L.settle(page, 900);
+  await L.pen(page, [{ x: ox, y: oy }, { x: ox + 60, y: oy }, { x: ox + 120, y: oy }], { keepDown: true });
+  await L.settle(page, 1300);
+  const held = await L.pixel(page, ox + 40, oy);
+  const width = await L.inkedRows(page, ox + 40, oy, 20);
+  log(name + ": the laser note stays for as long as the pen is down", RED(held), { held });
+  log(name + ": the laser keeps its own thin line on the bold size", width >= 6 && width <= 9, { width });
+  await L.pen(page, [{ x: ox + 120, y: oy }], { liftOnly: true });
+  await L.settle(page, 120);
+  const grace = await L.pixel(page, ox + 40, oy);
+  log(name + ": it is still there a moment after the lift, so quick strokes join up", RED(grace), { grace });
+  await L.settle(page, 800);
+  const gone = [await L.pixel(page, ox + 40, oy), await L.pixel(page, ox + 120, oy)];
+  log(name + ": it is gone within a second of the lift", gone.every(CLEAR), { gone });
+  await clickShadow(page, 'button[data-size="normal"]');
+}
+
 async function dockBox(page) {
   return page.evaluate(() => {
     const root = document.querySelector(".presenter-host").shadowRoot;
@@ -163,11 +243,12 @@ async function dockTests(page, name, savedState) {
   // Dropped halfway down, the tall bar reaches the bottom corner, so it reports its height.
   const reaches = d.bar.y + d.bar.h > d.vh - 80;
   log(name + ": dragging the grip to the right edge stands the bar upright there", d.bar.x + d.bar.w === d.vw - 12 && d.bar.h > d.bar.w && d.v === (reaches ? d.vh - d.bar.y : 0) + "px", { bar: d.bar, v: d.v });
-  const from = await penDrag(page, ".presenter-grip", { x: 400, y: d.vh - 10 });
+  // Near the left, where the grip can follow whatever the bar's width in this machine's font.
+  const from = await penDrag(page, ".presenter-grip", { x: 200, y: d.vh - 10 });
   await L.settle(page, 100);
   d = await dockBox(page);
-  log(name + ": a pen drag on the grip lays the bar along the bottom and draws nothing", d.bar.y + d.bar.h === d.vh - 12 && d.bar.w > d.bar.h && CLEAR(await L.pixel(page, (from.x + 400) / 2, (from.y + d.vh - 10) / 2)) && d.v === (d.vh - d.bar.y) + "px", { bar: d.bar, v: d.v });
-  log(name + ": the grip stays under the pen after the bar turns", Math.abs(d.grip.x + d.grip.w / 2 - 400) <= 2, { grip: d.grip });
+  log(name + ": a pen drag on the grip lays the bar along the bottom and draws nothing", d.bar.y + d.bar.h === d.vh - 12 && d.bar.w > d.bar.h && CLEAR(await L.pixel(page, (from.x + 200) / 2, (from.y + d.vh - 10) / 2)) && d.v === (d.vh - d.bar.y) + "px", { bar: d.bar, v: d.v });
+  log(name + ": the grip stays under the pen after the bar turns", Math.abs(d.grip.x + d.grip.w / 2 - 200) <= 2, { grip: d.grip });
   // The click that trails a drop is ignored for a moment, so a real tap comes later.
   await L.settle(page, 450);
   await clickShadow(page, ".presenter-grip");
@@ -205,4 +286,4 @@ function summary() {
   return fails;
 }
 
-module.exports = { RED, BLUE, CLEAR, TINT, log, clickBar, drawTests, shapeTests, dockTests, summary };
+module.exports = { RED, BLUE, BLACK, CLEAR, TINT, log, clickBar, drawTests, shapeTests, inkTests, laserTests, dockTests, summary };

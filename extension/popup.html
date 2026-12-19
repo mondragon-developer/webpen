@@ -21,6 +21,13 @@
   #toggle { grid-column: 1 / -1; background: var(--toggle); font-weight: 600; }
   #toggle[aria-pressed="true"] { background: #dc2626; }
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 0 1.5px var(--text); }
+  .sizes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  /* Each dot is as wide as the line its button draws, like the ones on the bar. */
+  .dot { display: block; margin: auto; border-radius: 50%; background: currentColor; }
+  [data-size="fine"] .dot { width: 3px; height: 3px; }
+  [data-size="normal"] .dot { width: 6px; height: 6px; }
+  [data-size="thick"] .dot { width: 10px; height: 10px; }
+  [data-size="bold"] .dot { width: 15px; height: 15px; }
   #note { margin: 8px 0 0; color: var(--muted); min-height: 1.4em; }
   kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
 </style>
@@ -35,12 +42,17 @@
   <button type="button" data-mode="rect" title="Drag corner to corner for a box; nearly even sides make a square">Box</button>
   <button type="button" data-mode="ellipse" title="Drag corner to corner for an oval; nearly even sides make a circle">Oval</button>
   <button type="button" id="fill" title="Tint the inside of the next boxes and ovals">Fill</button>
-  <button type="button" id="color" title="Pen color: red or blue"><span class="swatch" id="swatch"></span><span id="colorLabel">Red</span></button>
-  <button type="button" id="thick" title="Thicker pen, highlighter and shapes">Thick</button>
+  <button type="button" id="color" title="Pen color: red, blue or black"><span class="swatch" id="swatch"></span><span id="colorLabel">Red</span></button>
   <button type="button" data-mode="erase" title="Rub out part of a mark or line, or a whole shape">Erase</button>
+  <button type="button" id="finger" title="Draw with fingers and mouse too; the page cannot be clicked while on">Finger</button>
+  <div class="sizes" role="group" aria-label="Line size">
+    <button type="button" data-size="fine" title="Fine line for the pen, the highlighter and the shapes" aria-label="Fine line"><span class="dot"></span></button>
+    <button type="button" data-size="normal" title="Normal line for the pen, the highlighter and the shapes" aria-label="Normal line"><span class="dot"></span></button>
+    <button type="button" data-size="thick" title="Thick line for the pen, the highlighter and the shapes" aria-label="Thick line"><span class="dot"></span></button>
+    <button type="button" data-size="bold" title="Bold line for the pen, the highlighter and the shapes" aria-label="Bold line"><span class="dot"></span></button>
+  </div>
   <button type="button" id="undo" title="Take back the last stroke, erase or clear">Undo</button>
   <button type="button" id="clear" title="Erase every mark and line">Clear</button>
-  <button type="button" id="finger" title="Draw with fingers and mouse too; the page cannot be clicked while on">Finger</button>
 </div>
 <p id="note"></p>
 <script src="popup.js"></script>

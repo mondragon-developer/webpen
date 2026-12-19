@@ -12,7 +12,7 @@ const PAGES = [
 ];
 
 const fakeExtension = () => {
-  const live = { on: true, mode: "pen", color: "red", thick: true, fill: false, allInput: false };
+  const live = { on: true, mode: "pen", color: "red", size: "thick", fill: false, allInput: false };
   window.chrome = { tabs: { query: () => Promise.resolve([{ id: 1 }]) }, runtime: { sendMessage: () => Promise.resolve(live) } };
 };
 

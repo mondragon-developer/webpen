@@ -54,9 +54,10 @@ async function pen(page, pts, o = {}) {
       results.push({ name, target: t.tagName + (t.id ? "#" + t.id : "") + (t.className && typeof t.className === "string" ? "." + t.className.split(" ")[0] : ""), prevented: !notCancelled });
     };
     if (o.hover) { pts.forEach((p) => fire("pointermove", p, 0)); return results; }
+    if (o.liftOnly) { fire("pointerup", pts[0], 0); return results; }
     fire("pointerdown", pts[0], 1);
     for (let i = 1; i < pts.length; i++) fire("pointermove", pts[i], 1);
-    fire("pointerup", pts[pts.length - 1], 0);
+    if (!o.keepDown) fire("pointerup", pts[pts.length - 1], 0);
     return results;
   }, { pts, o });
 }
@@ -72,6 +73,19 @@ async function pixel(page, x, y) {
   }, { x, y });
 }
 
+// How many canvas rows are inked above and below y at x: the height of a horizontal line.
+async function inkedRows(page, x, y, reach = 40) {
+  return page.evaluate(({ x, y, reach }) => {
+    const c = document.querySelector(".presenter-host").shadowRoot.querySelector("canvas");
+    const r = c.getBoundingClientRect();
+    const sx = c.width / r.width, sy = c.height / r.height;
+    const d = c.getContext("2d").getImageData(Math.round((x - r.left) * sx), Math.round((y - reach - r.top) * sy), 1, Math.round(2 * reach * sy)).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++;
+    return n / sy;
+  }, { x, y, reach });
+}
+
 async function ui(page) {
   return page.evaluate(() => {
     const q = (s) => document.querySelector(s) || (document.querySelector(".presenter-host") && document.querySelector(".presenter-host").shadowRoot.querySelector(s));
@@ -84,4 +98,4 @@ async function ui(page) {
 
 async function settle(page, ms = 150) { await page.waitForTimeout(ms); }
 
-module.exports = { launch, toggle, injectAndToggle, pen, pixel, ui, settle };
+module.exports = { launch, toggle, injectAndToggle, pen, pixel, inkedRows, ui, settle };

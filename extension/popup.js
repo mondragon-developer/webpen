@@ -2,7 +2,7 @@
 // tab the popup was opened on and repaints from the state the page sends back.
 // ?tabId= lets a test open the popup as an ordinary page aimed at another tab.
 (function () {
-  var COLORS = { red: "#dc2626", blue: "#2563eb" };
+  var COLORS = { red: "#dc2626", blue: "#2563eb", black: "#111111" }; // the button walks them in this order
   var tabId = Number(new URLSearchParams(location.search).get("tabId"));
   var note = document.getElementById("note");
 
@@ -35,9 +35,12 @@
     document.querySelectorAll("[data-mode]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(s.on && b.dataset.mode === s.mode));
     });
-    document.getElementById("swatch").style.background = COLORS[s.color];
-    document.getElementById("colorLabel").textContent = s.color === "blue" ? "Blue" : "Red";
-    document.getElementById("thick").setAttribute("aria-pressed", String(s.thick));
+    var color = COLORS[s.color] ? s.color : "red";
+    document.getElementById("swatch").style.background = COLORS[color];
+    document.getElementById("colorLabel").textContent = color.charAt(0).toUpperCase() + color.slice(1);
+    document.querySelectorAll("[data-size]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.size === s.size));
+    });
     document.getElementById("fill").setAttribute("aria-pressed", String(!!s.fill));
     document.getElementById("finger").setAttribute("aria-pressed", String(s.allInput));
   }
@@ -49,10 +52,11 @@
     });
   });
   document.getElementById("color").addEventListener("click", function () {
-    send("state").then(function (s) { if (s) send("set", { color: s.color === "red" ? "blue" : "red" }); });
+    var names = Object.keys(COLORS);
+    send("state").then(function (s) { if (s) send("set", { color: names[(names.indexOf(s.color) + 1) % names.length] }); });
   });
-  document.getElementById("thick").addEventListener("click", function () {
-    send("state").then(function (s) { if (s) send("set", { thick: !s.thick }); });
+  document.querySelectorAll("[data-size]").forEach(function (b) {
+    b.addEventListener("click", function () { send("set", { size: b.dataset.size }); });
   });
   document.getElementById("fill").addEventListener("click", function () {
     send("state").then(function (s) { if (s) send("set", { fill: !s.fill }); });

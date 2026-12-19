@@ -24,12 +24,14 @@ becomes that tool, while fingers keep scrolling and tapping the page as usual.
 
 ![WebPenPresenter on a Wikipedia article: laser note, highlighter, pen, eraser, undo, scroll, clear](docs/demo.gif)
 
-- **Laser.** A red dot follows the pen. Press and write, and the strokes stay together
-  as a note ("12 + 7 = 19", stroke by stroke), then fade on their own two seconds after
-  the last lift. A quick tap presses whatever button sits under the dot, so you point
-  and click with the same hand.
+- **Laser.** A red dot follows the pen. Press and its trail stays for as long as the pen
+  touches the screen, to underline or circle what you are talking about; lift, and it is
+  gone in about half a second. A quick tap presses whatever button sits under the dot,
+  so you point and click with the same hand.
 - **Mark.** A translucent yellow highlighter that stays until you clear it.
-- **Pen.** A red or blue line that stays until you clear it. **Thick** doubles its width.
+- **Pen.** A red, blue or black line that stays until you clear it. Four dots on the bar
+  set its size in one tap, from a hairline to a bold stroke; the same dots size the
+  highlighter and the shapes.
 - **Box** and **Oval.** Drag corner to corner for a rectangle or an ellipse in the pen's
   color and width; sides that come out nearly even snap to a square or a circle, since a
   pen has no Shift key. **Fill** tints the inside and lets the page show through.

@@ -33,6 +33,8 @@ async function penInFrame(frame, x, y, id) {
   await L.toggle(sw, page); await L.settle(page);
   await drawTests(page, "fixed");
   await T.shapeTests(page, "fixed");
+  await T.inkTests(page, "fixed");
+  await T.laserTests(page, "fixed");
   // A site lifts its own bottom-left buttons with this variable, so it must follow the
   // bar's real top when the bar wraps to more rows and when only the chip is left.
   const barTop = () => page.evaluate(() => {
@@ -150,7 +152,7 @@ async function penInFrame(frame, x, y, id) {
   await L.settle(page, 300);
   // Once the notes above have faded: a CSS-scaled iframe must map its points through the
   // scale, or they land outside the frame's visible box.
-  await L.settle(page, 2600);
+  await L.settle(page, 900);
   await page.evaluate(() => { const f = document.getElementById("same"); f.style.transformOrigin = "0 0"; f.style.transform = "scale(.5)"; });
   await L.settle(page, 100);
   await penInFrame(same, 100, 100, 12);
@@ -190,6 +192,17 @@ async function penInFrame(frame, x, y, id) {
   const emb = await p2.evaluate(() => ({ hosts: document.querySelectorAll(".presenter-host").length, z: getComputedStyle(document.querySelector(".presenter-host")).zIndex, clicks: window.embedClicks || 0 }));
   log("embed: the page's own copy keeps the page and the extension yields", emb.hosts === 1 && emb.z === "5900" && !!(yielded && yielded.yielded), { emb, yielded });
   log("embed: one laser tap clicks once", emb.clicks === 1, emb);
+  // Settings saved by a copy from before the sizes carry thick: true or false.
+  const api = await p2.evaluate(() => {
+    const out = {};
+    Presenter.set({ thick: true }); out.thick = Presenter.state().size;
+    Presenter.set({ thick: false }); out.thin = Presenter.state().size;
+    Presenter.set({ size: "fine", color: "black" }); out.named = Presenter.state().size + "/" + Presenter.state().color;
+    Presenter.set({ size: "huge", color: "green" }); out.unknown = Presenter.state().size + "/" + Presenter.state().color;
+    Presenter.set({ size: "normal", color: "red" });
+    return out;
+  });
+  log("embed: set() takes a size or a color by name, reads an older thick setting, ignores unknown names", api.thick === "thick" && api.thin === "normal" && api.named === "fine/black" && api.unknown === "fine/black", api);
   await p2.close();
   await page.bringToFront();
 
@@ -200,6 +213,7 @@ async function penInFrame(frame, x, y, id) {
     ["geogebra", "https://www.geogebra.org/calculator"],
     ["bbc", "https://www.bbc.com/news"],
   ];
+  if (process.env.LOCAL) sites.length = 0;
   for (const [name, url] of sites) {
     try {
       let ok = false;

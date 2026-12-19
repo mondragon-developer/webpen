@@ -16,6 +16,51 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-19 - Black ink, four line sizes, and a laser that goes when the pen lifts
+
+- Asked for by the user after teaching with it: the laser took too long to go, the pen
+  needed black as well as red and blue, and one Thick switch was not enough; sizes had
+  to run from very thin to thick and change in one tap. The laser keeps its look.
+- Laser: `LASER_HOLD` 2000 to 400 ms and `LIFT_FADE` 300 to 250 ms. The trail stays for
+  as long as the pen touches and is gone about 650 ms after the lift; the 400 ms is
+  what lets two quick strokes join. This drops the scratch-note use ("12 + 7 = 19"
+  written stroke by stroke in Laser); that is the Pen's job now. The header's laser
+  rule says so. The hover trail (`LASER_LIFE`) and the drawing code are unchanged, and
+  the line sizes do not apply to the laser.
+- Ink is two tables in `src/presenter.js`. `PEN_COLORS` gained `black` (#111111); the
+  color button walks the table in order (Red, Blue, Black) and its label is the key
+  with a capital. `SIZES` replaces the `thick` flag: fine 1.5, normal 3.5, thick 7,
+  bold 12 px for the pen and shapes, and 12, 22, 34, 48 px for the highlighter. Normal
+  and thick are the old two values, so nothing drawn before changes. The bar has one
+  button per size, a dot as wide as the line (`data-size`, an `aria-label`, 36x32 px),
+  in place of Thick; the bar is about 110 px wider and wraps to two rows on an iPad
+  held upright.
+- State and `set()`: `state.size` (a `SIZES` id) replaces `state.thick`. `set()` takes
+  `size` and any `PEN_COLORS` name; a saved or passed `thick: true|false` from an older
+  copy is still read (thick or normal), and unknown names are ignored. The snapshot no
+  longer carries `thick`.
+- Popup: the color button walks the three colors, four size buttons in a row replace
+  Thick. Setup page, README and store listing reworded (laser, colors, sizes).
+- Tests: `inkTests` and `laserTests` in `tests/tests.js`, run by `suite.js` on the
+  first local page; `lib.js` gained a pen that stays down, a lift on its own and
+  `inkedRows` (the height of a line in canvas rows). Sizes measure 2, 4, 8 and 12 rows,
+  the highlighter 12 and 48; the laser is still up 1.3 s into a held press and 120 ms
+  after the lift, and gone 920 ms after it. Against the old file the new checks could
+  not run at all (no color class, no size buttons). `shapeTests` assumed blue is
+  followed by red; it now walks to red. The grip test dragged to x 400, out of the
+  grip's reach when the bar is wide in this machine's font; it uses x 200. `LOCAL=1`
+  skips the public sites.
+- Results: `LOCAL=1 node suite.js` 60 pass, 1 fail (the cross-origin frame, no
+  network; before the change 49 pass and the same network failures plus the grip).
+  `node popup.js` 15 pass, 1 fail (the shortcut check, as before). `node themes.js` 20
+  pass. axe-core on the bar and the popup in both schemes: no violations. Screenshots
+  checked: bar flat, wrapped and upright, popup light and dark.
+- `python scripts/sync.py` and `scripts/pack.py` run; `extension/presenter.js` matches
+  `src/`. Nothing deployed, and the downstream copies (lessons site, StaTools) still
+  carry the old file: see Next Steps.
+- Not checked: a real Pencil. The 400 ms hold and the size of the dots as touch
+  targets are guesses until tried on the iPad; both are one number each.
+
 ### 2026-12-19 - Light and dark themes for the setup page, the privacy page and the popup
 
 - The setup page and the privacy page were light only and the popup was dark only,
@@ -525,14 +570,19 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
       the move carry that address inside them. Do not rename or delete the Netlify
       site, and do not redirect that file.
+- [ ] After that deploy, copy `src/presenter.js` unchanged to the lessons site and to
+      StaTools (see Conventions) and deploy each; until then they keep the red and blue
+      pen with Thick and the two-second laser.
+- [ ] On the iPad, the 2026-12-19 changes: the laser goes soon after the lift and two
+      quick strokes still join (`LASER_HOLD`); black ink; each size dot with the Pencil
+      and with a finger; the wrapped bar when the iPad is upright.
 - [ ] NEXT SESSION, on the iPad, live sites: Box and Oval with the Pencil; drag the
       grip and the folded pill with the Pencil and with a finger; check that a drop
       never triggers the tap, and that the bar stays docked through pinch zoom and
       rotation. On StaTools, check that the corner buttons ride above the bar.
 - [ ] The popup has no Fold or dock control yet; add one if mouse users ask.
-- [ ] Decide on the laser note that every pen lift keeps alive (found 2026-10-27, see
-      the shapes entry): a lift outside Laser mode should probably not restart the
-      hold, and Clear should remove the note.
+- [ ] Minor since the hold became 400 ms (2026-12-19): every pen lift in any mode still
+      restarts the laser hold, and Clear does not remove a laser trail.
 - [ ] Re-record the promo with the new bar (shapes, grip, Fold): a new iPhone screen
       recording into `video/iphone.mp4`, new `PHONE_CUTS`, then `python scripts/video.py`
       and `node tests/demo.js && python scripts/gif.py` first for the desktop part.

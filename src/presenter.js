@@ -2,7 +2,7 @@
    Drawing overlay for teaching from a tablet over a screen share. Zoom shares pixels
    only, so a pencil hovering over a shared page is invisible to the room unless the page
    itself draws it. This script draws it: a small "Pointer" chip opens a tool bar with
-   Laser, Mark, Pen, Box, Oval, Erase, Clear, Finger and Hide.
+   Laser, Mark, Pen, Box, Oval, a pen color, four line sizes, Erase, Clear, Finger and Hide.
 
    Carriers: the browser extension and the bookmarklet call Presenter.show(). A site can
    also embed the file itself with <script src="presenter.js"></script>; it then shows
@@ -64,12 +64,18 @@
    corner on every viewport change, and strokes are kept in page coordinates (pageX/pageY),
    which every engine reports from the document origin regardless of zoom.
 
-   Laser trail rule: the laser doubles as a scratch pen. Every pressed stroke stays on
-   screen while the instructor keeps writing, lifts included, so "12 + 7 = 19" can be
-   written stroke by stroke; once nothing has touched the screen for LASER_HOLD ms the
-   whole note fades out together over LIFT_FADE ms. A hovering pencil or a mouse has
-   nothing to lift, so that trail fades point by point after LASER_LIFE ms instead, and
-   hovering does not keep a note alive. */
+   Laser trail rule: the laser is for pointing, not for notes that stay. A pressed stroke
+   is on screen for as long as the pen touches; LASER_HOLD ms after the lift it fades out
+   over LIFT_FADE ms. The hold is short on purpose: long enough that the strokes of one
+   underline or one circle drawn in two goes join up, short enough that the page is clean
+   again by the time the instructor speaks. Anything meant to stay is the Pen's job. A
+   hovering pencil or a mouse has nothing to lift, so that trail fades point by point
+   after LASER_LIFE ms instead, and hovering does not keep a note alive. The laser has
+   one look, a thin red line behind a glowing dot; the line sizes do not apply to it.
+
+   Ink rule: the pen colors and the line sizes are two tables, PEN_COLORS and SIZES. The
+   bar's color button, the size buttons, set() and the saved settings are all built from
+   them, so another color or size is one more entry and nothing else. */
 (function () {
   if (window.Presenter) return;
 
@@ -84,8 +90,8 @@
   var Z_INDEX = zIndexFromTag(); // the host element; above everything unless the embedding site says otherwise
   var FRAME_MSG = "webpen-presenter"; // postMessage tag for frame to parent pointer forwarding
   var LASER_LIFE = 1200; // ms a hover trail point stays visible; long enough to survive Zoom's low frame rate
-  var LASER_HOLD = 2000; // ms the laser notes stay after the last lift before they fade
-  var LIFT_FADE = 300; // ms the notes take to vanish once the hold is over
+  var LASER_HOLD = 400; // ms the laser note stays after the lift before it fades
+  var LIFT_FADE = 250; // ms the note takes to vanish once the hold is over
   var HOVER_IDLE = 1500;
   var MAX_TRACE = 12000; // pressed trace points; coalesced pen events add several per frame
   var MAX_REMOTE_POINTS = 64; // coalesced points one frame message may carry; more is a flood
@@ -136,15 +142,27 @@
     ".presenter-active:hover,.presenter-active:focus-visible{background:#b91c1c}",
     ".presenter-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;",
     "vertical-align:-1px;box-shadow:0 0 0 1.5px #e2e8f0}",
+    // A size button shows a dot as wide as its line; the dot takes the text color, so it
+    // turns white with the rest of an active button.
+    ".presenter-size{min-width:36px;padding:4px 6px}",
+    ".presenter-dot{display:block;margin:auto;border-radius:50%;background:currentColor;pointer-events:none}",
     ".presenter-chip[hidden],.presenter-bar[hidden],.presenter-pill[hidden]{display:none}",
     "@media print{.presenter-canvas,.presenter-dock{display:none!important}}"
   ].join("");
   var MAX_PIXELS = 16777216; // backing store cap; older iOS refuses larger canvases and zoom multiplies the size
   var TAP_MOVE = 10; // px of pencil travel that still counts as a tap in Laser mode
   var TAP_TIME = 500; // ms
-  var PEN_COLORS = { red: "#dc2626", blue: "#2563eb" };
+  var PEN_COLORS = { red: "#dc2626", blue: "#2563eb", black: "#111111" }; // the button walks them in this order
+  // px for the pen and the shapes, px for the highlighter, and the dot on the size's button
+  var SIZES = [
+    { id: "fine", name: "Fine", pen: 1.5, mark: 12, dot: 3 },
+    { id: "normal", name: "Normal", pen: 3.5, mark: 22, dot: 6 },
+    { id: "thick", name: "Thick", pen: 7, mark: 34, dot: 10 },
+    { id: "bold", name: "Bold", pen: 12, mark: 48, dot: 15 }
+  ];
+  var DEFAULT_SIZE = "normal";
   var MAX_UNDO = 40;
-  var state = { on: false, mode: "laser", allInput: false, color: "red", thick: false, fill: false,
+  var state = { on: false, mode: "laser", allInput: false, color: "red", size: DEFAULT_SIZE, fill: false,
                 dock: { edge: "bottom", at: 0 }, folded: false };
   var allowed = false;
   var strokes = [];
@@ -187,8 +205,8 @@
       state.on = !!saved.on;
       state.mode = MODES.test(saved.mode) ? saved.mode : "laser";
       state.allInput = !!saved.allInput;
-      state.color = saved.color === "blue" ? "blue" : "red";
-      state.thick = !!saved.thick;
+      state.color = isColor(saved.color) ? saved.color : "red";
+      state.size = sizeFrom(saved) || DEFAULT_SIZE;
       state.fill = !!saved.fill;
       state.dock = dockOf(saved.dock) || state.dock;
       state.folded = !!saved.folded;
@@ -204,12 +222,32 @@
   }
 
   function snapshot() {
-    var s = { on: state.on, mode: state.mode, allInput: state.allInput, color: state.color, thick: state.thick,
+    var s = { on: state.on, mode: state.mode, allInput: state.allInput, color: state.color, size: state.size,
               fill: state.fill, dock: { edge: state.dock.edge, at: state.dock.at }, folded: state.folded,
               enabled: !!canvas };
     if (!canvas && !inFrame && document.documentElement.hasAttribute(OWNER)) s.yielded = true;
     if (frameToken) s.token = frameToken;
     return s;
+  }
+
+  function isColor(c) {
+    return typeof c === "string" && Object.prototype.hasOwnProperty.call(PEN_COLORS, c);
+  }
+
+  function sizeOf(id) {
+    for (var i = 0; i < SIZES.length; i++) if (SIZES[i].id === id) return SIZES[i];
+    return null;
+  }
+
+  // Settings saved before there were sizes say thick: true or false instead.
+  function sizeFrom(s) {
+    if (sizeOf(s.size)) return s.size;
+    if (typeof s.thick === "boolean") return s.thick ? "thick" : DEFAULT_SIZE;
+    return null;
+  }
+
+  function nameOf(id) {
+    return id.charAt(0).toUpperCase() + id.slice(1);
   }
 
   function dockOf(d) {
@@ -247,7 +285,8 @@
   }
 
   var modeButtons = {};
-  var fingerButton, colorButton, colorSwatch, colorLabel, thickButton, fillButton;
+  var fingerButton, colorButton, colorSwatch, colorLabel, fillButton;
+  var sizeButtons = {};
   var grip, pill, pillSwatch, pillLabel;
   var MODE_NAMES = { laser: "Laser", mark: "Mark", pen: "Pen", rect: "Box", ellipse: "Oval", erase: "Erase" };
 
@@ -291,17 +330,28 @@
     draggable(grip, bar);
     modeButtons.laser = button("Laser", "Red dot with a fading trail", function () { setMode("laser"); });
     modeButtons.mark = button("Mark", "Translucent highlighter, stays until Clear", function () { setMode("mark"); });
-    modeButtons.pen = button("Pen", "Line that stays until Clear; color and thickness from the Red and Thick buttons", function () { setMode("pen"); });
+    modeButtons.pen = button("Pen", "Line that stays until Clear; the color button and the dots set its color and size", function () { setMode("pen"); });
     modeButtons.rect = button("Box", "Drag corner to corner for a box; nearly even sides make a square", function () { setMode("rect"); });
     modeButtons.ellipse = button("Oval", "Drag corner to corner for an oval; nearly even sides make a circle", function () { setMode("ellipse"); });
-    colorButton = button("", "Pen color: tap to switch between red and blue", function () {
-      setColor(state.color === "red" ? "blue" : "red");
+    var colors = Object.keys(PEN_COLORS);
+    colorButton = button("", "Pen color: tap for the next of " + colors.join(", "), function () {
+      setColor(colors[(colors.indexOf(state.color) + 1) % colors.length]);
     });
+    colorButton.className = "presenter-btn presenter-color";
     colorSwatch = el("span", "presenter-swatch");
     colorLabel = el("span");
     colorButton.appendChild(colorSwatch);
     colorButton.appendChild(colorLabel);
-    thickButton = button("Thick", "Thicker pen, highlighter and shapes", function () { setThick(!state.thick); });
+    SIZES.forEach(function (size) {
+      var b = button("", size.name + " line for the pen, the highlighter and the shapes", function () { setSize(size.id); });
+      b.className = "presenter-btn presenter-size";
+      b.setAttribute("aria-label", size.name + " line");
+      b.setAttribute("data-size", size.id);
+      var dot = el("span", "presenter-dot");
+      dot.style.width = dot.style.height = size.dot + "px";
+      b.appendChild(dot);
+      sizeButtons[size.id] = b;
+    });
     fillButton = button("Fill", "Tint the inside of the next boxes and ovals", function () { setFill(!state.fill); });
     modeButtons.erase = button("Erase", "Rub out part of a mark or line, or a whole shape", function () { setMode("erase"); });
     fingerButton = button("Finger", "Draw with fingers too (the page cannot be tapped while on)", function () {
@@ -318,7 +368,7 @@
     bar.appendChild(modeButtons.rect);
     bar.appendChild(modeButtons.ellipse);
     bar.appendChild(colorButton);
-    bar.appendChild(thickButton);
+    SIZES.forEach(function (size) { bar.appendChild(sizeButtons[size.id]); });
     bar.appendChild(fillButton);
     bar.appendChild(modeButtons.erase);
     bar.appendChild(button("Undo", "Take back the last stroke, erase or clear", undo));
@@ -358,9 +408,11 @@
     fingerButton.classList.toggle("presenter-active", state.allInput);
     fingerButton.setAttribute("aria-pressed", String(state.allInput));
     colorSwatch.style.background = PEN_COLORS[state.color];
-    colorLabel.textContent = state.color === "red" ? "Red" : "Blue";
-    thickButton.classList.toggle("presenter-active", state.thick);
-    thickButton.setAttribute("aria-pressed", String(state.thick));
+    colorLabel.textContent = nameOf(state.color);
+    Object.keys(sizeButtons).forEach(function (id) {
+      sizeButtons[id].classList.toggle("presenter-active", state.size === id);
+      sizeButtons[id].setAttribute("aria-pressed", String(state.size === id));
+    });
     fillButton.classList.toggle("presenter-active", state.fill);
     fillButton.setAttribute("aria-pressed", String(state.fill));
     var inked = state.mode === "mark" ? "#facc15" : state.mode === "laser" ? "#ef4444"
@@ -532,8 +584,8 @@
     render();
   }
 
-  function setThick(v) {
-    state.thick = v;
+  function setSize(id) {
+    state.size = id;
     persist();
     render();
   }
@@ -595,8 +647,8 @@
   }
 
   function strokeWidth(mode) {
-    if (mode === "mark") return state.thick ? 34 : 22;
-    return state.thick ? 7 : 3.5;
+    var size = sizeOf(state.size);
+    return mode === "mark" ? size.mark : size.pen;
   }
 
   function remember(list) {
@@ -1142,8 +1194,8 @@
     if (embedded && (allowed || urlFlag())) enable();
   }
 
-  /* set() takes any of mode, color, thick, fill, allInput, dock ({edge, at}) and folded, for a carrier's own buttons (the
-     extension popup) so mouse users need not reach the bar on the page. */
+  /* set() takes any of mode, color (a PEN_COLORS name), size (a SIZES id), fill, allInput, dock ({edge, at}) and folded,
+     for a carrier's own buttons (the extension popup) so mouse users need not reach the bar on the page. */
   window.Presenter = {
     enable: enable,
     show: function () { if (enable()) setOn(true); },
@@ -1157,8 +1209,8 @@
     set: function (s) {
       if (!s || typeof s !== "object" || !enable()) return;
       if (s.mode === "laser" || MODES.test(s.mode)) setMode(s.mode);
-      if (s.color === "red" || s.color === "blue") setColor(s.color);
-      if (typeof s.thick === "boolean") setThick(s.thick);
+      if (isColor(s.color)) setColor(s.color);
+      if (sizeFrom(s)) setSize(sizeFrom(s));
       if (typeof s.fill === "boolean") setFill(s.fill);
       if (dockOf(s.dock)) setDock(s.dock);
       if (typeof s.folded === "boolean") setFolded(s.folded);
