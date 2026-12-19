@@ -16,6 +16,33 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-19 - webpen.mdragon.studio live; themes, ink and laser deployed
+
+- The user saved two access tokens on the cloud environment used for this work
+  (Netlify, and Cloudflare DNS for the `mdragon.studio` zone), so the go-live was done
+  from the session through both APIs. Nothing secret is in the repo.
+- Netlify site `webpen-presenter`: custom domain set to `webpen.mdragon.studio`.
+  Cloudflare zone `mdragon.studio`: CNAME `webpen` to `webpen-presenter.netlify.app`,
+  DNS only. The Let's Encrypt certificate was issued about a minute later (expires
+  2027-03-19, renews on its own); http redirects to https.
+- Deployed only once the new host answered over HTTPS, from branch
+  `claude/vigilant-galileo-lurv43` at `be91061` after `python scripts/sync.py`:
+  the four files of `site/` plus `netlify.toml`, sent with the deploy API the way the
+  CLI sends them (file list with SHA-1, then the files). Deploy `6b270b93def71708770c95cd`,
+  production. The previous deploy was `6ae0e94c23b95b894c823c94`, should a rollback be
+  needed.
+- Checked live: `presenter.js` on `webpen.mdragon.studio` and on
+  `webpen-presenter.netlify.app` both match `src/presenter.js` byte for byte, with the
+  CORS, cache and nosniff headers; the pages carry the CSP and frame headers from
+  `netlify.toml`, which itself answers 404. In Chromium the setup page loads light and
+  dark with no errors and hands out code for the new host; that code, run on a local
+  test page, fetched `https://webpen.mdragon.studio/presenter.js` and showed the bar
+  with the four size buttons. Bookmarks made before the move load the new file from
+  the old address.
+- Not done: the branch is not merged into `master`; the lessons site and StaTools still
+  carry the old `presenter.js`; nothing tried on the iPad; the three public sites in
+  `tests/bookmarklet.js` (no route from the session).
+
 ### 2026-12-19 - Black ink, four line sizes, and a laser that goes when the pen lifts
 
 - Asked for by the user after teaching with it: the laser took too long to go, the pen
@@ -559,20 +586,16 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Next Steps
 
-- [ ] Put `webpen.mdragon.studio` live, in this order. 1: add the domain to the Netlify
-      site `webpen-presenter` (Domain management, Add a domain). 2: in the
-      `mdragon.studio` zone create a CNAME, name `webpen`, target
-      `webpen-presenter.netlify.app`, DNS only, so Netlify can issue the certificate.
-      3: when `https://webpen.mdragon.studio/` answers, `python scripts/sync.py` and
-      `netlify deploy --prod`. Deploying before step 3 would hand out bookmark code
-      that loads from a host that does not exist. 4: `HOSTED=1 node bookmarklet.js`
-      from `tests/`, then the iPad check below.
+- [ ] Merge `claude/vigilant-galileo-lurv43` into `master`: the live site was deployed
+      from that branch on 2026-12-19 and `master` is behind it.
+- [ ] `HOSTED=1 node bookmarklet.js` from `tests/` on a machine that reaches Wikipedia,
+      BBC and GitHub, then the iPad check below.
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
       the move carry that address inside them. Do not rename or delete the Netlify
       site, and do not redirect that file.
-- [ ] After that deploy, copy `src/presenter.js` unchanged to the lessons site and to
-      StaTools (see Conventions) and deploy each; until then they keep the red and blue
-      pen with Thick and the two-second laser.
+- [ ] Copy `src/presenter.js` unchanged to the lessons site and to StaTools (see
+      Conventions) and deploy each; until then they keep the red and blue pen with
+      Thick and the two-second laser.
 - [ ] On the iPad, the 2026-12-19 changes: the laser goes soon after the lift and two
       quick strokes still join (`LASER_HOLD`); black ink; each size dot with the Pencil
       and with a finger; the wrapped bar when the iPad is upright.
