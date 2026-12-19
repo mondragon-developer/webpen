@@ -39,8 +39,9 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
   test page, fetched `https://webpen.mdragon.studio/presenter.js` and showed the bar
   with the four size buttons. Bookmarks made before the move load the new file from
   the old address.
-- Not done: the branch is not merged into `master`; the lessons site and StaTools still
-  carry the old `presenter.js`; nothing tried on the iPad; the three public sites in
+- Merged into `master` afterwards the same day (fast-forward, asked for by the user), so
+  `master` is what is live.
+- Not done: the lessons site and StaTools still carry the old `presenter.js`; nothing tried on the iPad; the three public sites in
   `tests/bookmarklet.js` (no route from the session).
 
 ### 2026-12-19 - Black ink, four line sizes, and a laser that goes when the pen lifts
@@ -586,8 +587,6 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Next Steps
 
-- [ ] Merge `claude/vigilant-galileo-lurv43` into `master`: the live site was deployed
-      from that branch on 2026-12-19 and `master` is behind it.
 - [ ] `HOSTED=1 node bookmarklet.js` from `tests/` on a machine that reaches Wikipedia,
       BBC and GitHub, then the iPad check below.
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
