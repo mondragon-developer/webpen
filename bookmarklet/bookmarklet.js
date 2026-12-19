@@ -1,5 +1,5 @@
 // Kept out of index.html so the site can ship a CSP without inline script.
-var SCRIPT_URL = "https://webpen-presenter.netlify.app/presenter.js";
+var SCRIPT_URL = "https://webpen.mdragon.studio/presenter.js";
 var code = "javascript:(function(){if(window.Presenter){Presenter.show();return;}var s=document.createElement('script');s.src='" + SCRIPT_URL + "?v='+Date.now();s.onload=function(){Presenter.show();};document.head.appendChild(s);})();";
 document.getElementById("code").value = code;
 document.getElementById("drag").href = code;

@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory() as tmp:
     section("outro", bg(d), "[0:v]" + ",".join([
         txt("WebPenPresenter", 104, 470),
         txt("Free. Open source. Private by design.", 46, 620, "0xcbd5e1", REG),
-        txt("webpen-presenter.netlify.app", 54, 760, "0xf87171"), fades(d)]) + "[out]", d)
+        txt("webpen.mdragon.studio", 54, 760, "0xf87171"), fades(d)]) + "[out]", d)
 
     (b / "list.txt").write_text("".join(f"file '{n}.mp4'\n" for n in ["hook", "phone", "desk", "outro"]),
                                 encoding="utf-8")

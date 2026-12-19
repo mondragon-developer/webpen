@@ -16,6 +16,28 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-19 - Address moved to webpen.mdragon.studio in the repo; not live yet
+
+- Decided with the user: the hosted page and file move to `webpen.mdragon.studio`. The
+  Netlify site stays `webpen-presenter`; only its public address changes.
+- Changed: `SCRIPT_URL` in `bookmarklet/bookmarklet.js`, `homepage_url` in
+  `extension/manifest.json`, the privacy policy URL in `store/listing.md`, both links in
+  the README, and the outro line in `scripts/video.py`. `netlify.toml` names no host
+  and is unchanged. `src/presenter.js` is untouched, so the downstream copies need
+  nothing.
+- The extension was never uploaded, so the version stays 0.2.0; the zip was rebuilt
+  with `scripts/pack.py`.
+- Checked in Chromium against local servers: the bookmarklet page offers code that
+  requests `https://webpen.mdragon.studio/presenter.js`, the drag link carries the same
+  code, and with `src/presenter.js` answered for that URL the bar shows on
+  `tests/pages/fixed.html` with no page errors. The three public sites in
+  `tests/bookmarklet.js` were not run: the session had no route to them.
+- Not done, and the order matters (see Next Steps): the domain is not on the Netlify
+  site, the DNS record does not exist, and nothing was deployed. The live page still
+  hands out the netlify.app code, which keeps working.
+- `docs/linkedin.mp4` and `.gif` still end on the old address; they change at the next
+  recording.
+
 ### 2026-10-27 - Shapes and the movable bar deployed
 
 - Committed `4e53c14` here, `6188aec` in StaTools, `f39f110` in the lessons site, and
@@ -466,6 +488,17 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Next Steps
 
+- [ ] Put `webpen.mdragon.studio` live, in this order. 1: add the domain to the Netlify
+      site `webpen-presenter` (Domain management, Add a domain). 2: in the
+      `mdragon.studio` zone create a CNAME, name `webpen`, target
+      `webpen-presenter.netlify.app`, DNS only, so Netlify can issue the certificate.
+      3: when `https://webpen.mdragon.studio/` answers, `python scripts/sync.py` and
+      `netlify deploy --prod`. Deploying before step 3 would hand out bookmark code
+      that loads from a host that does not exist. 4: `HOSTED=1 node bookmarklet.js`
+      from `tests/`, then the iPad check below.
+- [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
+      the move carry that address inside them. Do not rename or delete the Netlify
+      site, and do not redirect that file.
 - [ ] NEXT SESSION, on the iPad, live sites: Box and Oval with the Pencil; drag the
       grip and the folded pill with the Pencil and with a finger; check that a drop
       never triggers the tap, and that the bar stays docked through pinch zoom and
@@ -477,6 +510,8 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 - [ ] Re-record the promo with the new bar (shapes, grip, Fold): a new iPhone screen
       recording into `video/iphone.mp4`, new `PHONE_CUTS`, then `python scripts/video.py`
       and `node tests/demo.js && python scripts/gif.py` first for the desktop part.
+      The outro already reads `webpen.mdragon.studio` in the script; the rendered
+      files do not until this is done.
 - [ ] Idea, not decided: a screenshot button. Discussed on 2026-10-27; recommendation
       is to wait. Only the extension can capture the page (`captureVisibleTab`, already
       covered by its host permission): visible viewport only, the bar hidden during the

@@ -71,7 +71,7 @@ Data usage: the extension does not collect or transmit any user data. Tool setti
 (shown or hidden, laser or pen, color, thickness) are kept in the extension's session
 storage per tab and site, cleared when the tab closes and when the browser closes.
 
-Privacy policy URL: https://webpen-presenter.netlify.app/privacy.html
+Privacy policy URL: https://webpen.mdragon.studio/privacy.html
 
 ## Assets
 

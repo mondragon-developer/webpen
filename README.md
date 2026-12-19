@@ -52,7 +52,7 @@ Stage Manager, and your settings survive a reload within the same tab.
 
 | | iPad (Safari) | Computer (Chrome, Edge) |
 |---|---|---|
-| How | A bookmark, set up once at [webpen-presenter.netlify.app](https://webpen-presenter.netlify.app/) | The browser extension |
+| How | A bookmark, set up once at [webpen.mdragon.studio](https://webpen.mdragon.studio/) | The browser extension |
 | Input | Apple Pencil draws, fingers scroll and tap | Mouse or pen; the laser follows the mouse, Finger mode draws with it |
 | Sites | Most sites: news, Desmos, Khan Academy, Canvas LMS, Excalidraw. A few refuse outside scripts: GitHub, Wikipedia, YouTube, Google Docs, GeoGebra | Every site, including the ones above |
 | Embedded videos and calculators | The pencil reaches the embed, not the overlay | Draws on top of embeds too |
@@ -83,7 +83,7 @@ Neither works on the browser's own pages or on a PDF opened directly.
 
 ## Get it
 
-- **iPad:** open [webpen-presenter.netlify.app](https://webpen-presenter.netlify.app/)
+- **iPad:** open [webpen.mdragon.studio](https://webpen.mdragon.studio/)
   in Safari and follow the three steps. Five minutes, once.
 - **Computer:** the Chrome Web Store listing is on its way. Until then, download this
   repository, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked"
