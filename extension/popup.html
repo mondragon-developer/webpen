@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>WebPenPresenter</title>
+<meta name="color-scheme" content="dark light">
 <style>
-  body { margin: 0; width: 232px; padding: 10px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e2e8f0; background: #0f172a; }
+  /* Dark like the bar by default, light when the device asks for it. */
+  :root { color-scheme: dark light; --page: #0f172a; --text: #e2e8f0; --muted: #94a3b8; --button: #1e293b; --hover: #334155; --toggle: #334155; --ring: #ffffff; }
+  @media (prefers-color-scheme: light) {
+    :root { --page: #f8fafc; --text: #0f172a; --muted: #475569; --button: #e2e8f0; --hover: #cbd5e1; --toggle: #cbd5e1; --ring: #0f172a; }
+  }
+  body { margin: 0; width: 232px; padding: 10px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: var(--page); }
   h1 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
   .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-  button { min-height: 32px; padding: 4px 8px; border: 0; border-radius: 999px; background: #1e293b; color: #e2e8f0; font: inherit; cursor: pointer; }
-  button:hover, button:focus-visible { background: #334155; }
-  button[aria-pressed="true"] { background: #dc2626; color: #fff; }
+  button { min-height: 32px; padding: 4px 8px; border: 0; border-radius: 999px; background: var(--button); color: var(--text); font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible { background: var(--hover); }
+  /* A pressed button is red and also ringed, so it is not told apart by colour alone. */
+  button[aria-pressed="true"] { background: #dc2626; color: #fff; box-shadow: inset 0 0 0 2px var(--ring); }
   button[aria-pressed="true"]:hover { background: #b91c1c; }
-  #toggle { grid-column: 1 / -1; background: #334155; font-weight: 600; }
+  #toggle { grid-column: 1 / -1; background: var(--toggle); font-weight: 600; }
   #toggle[aria-pressed="true"] { background: #dc2626; }
-  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 0 1.5px #e2e8f0; }
-  #note { margin: 8px 0 0; color: #94a3b8; min-height: 1.4em; }
-  kbd { font: 11px ui-monospace, Menlo, monospace; color: #94a3b8; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 0 1.5px var(--text); }
+  #note { margin: 8px 0 0; color: var(--muted); min-height: 1.4em; }
+  kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
 </style>
 </head>
 <body>

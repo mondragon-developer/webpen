@@ -16,6 +16,32 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-19 - Light and dark themes for the setup page, the privacy page and the popup
+
+- The setup page and the privacy page were light only and the popup was dark only,
+  whatever the device asked for. All three now take their colours from CSS variables
+  with a `prefers-color-scheme` block: the two pages are light by default and dark on a
+  dark device, the popup stays dark like the bar by default and turns light on a light
+  device. Each declares `color-scheme` so form controls and scrollbars follow.
+- Popup: a pressed button was told apart from the others by its red fill alone, and red
+  on the dark pill is under 3:1. A pressed button now also carries an inset ring, white
+  on dark and near-black on light, 3.7:1 or more against the red and 17:1 against the
+  popup.
+- `src/presenter.js` not touched: the bar has no CSS animation to switch off and its
+  colours already pass; it stays dark on every page so it reads over any content.
+- New `tests/themes.js`: opens the three pages with the device set to light and to dark
+  and reads the contrast of every piece of text against what is painted behind it
+  (4.5:1), that each page paints its own background, and the pressed ring (3:1). 20
+  pass, 0 fail; against the popup as it was, 3 fail. axe-core (WCAG 2.2 A and AA) in
+  both schemes: no violations on the three pages or the bar. `node popup.js` 13 pass, 1
+  fail (the shortcut check, as before). `node bookmarklet.js`: the two page checks
+  pass; Wikipedia, BBC and GitHub not reachable from this machine.
+- `python scripts/pack.py` rebuilt the zip with the new popup. Nothing deployed; the
+  pages go out with the deploy in Next Steps. The store copy of the extension keeps the
+  old popup until the next upload.
+- Not checked: the bar worked with a keyboard alone, and the pages on the iPad in dark
+  mode.
+
 ### 2026-12-19 - Address moved to webpen.mdragon.studio in the repo; not live yet
 
 - Decided with the user: the hosted page and file move to `webpen.mdragon.studio`. The

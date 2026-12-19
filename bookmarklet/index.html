@@ -5,20 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebPenPresenter</title>
 <meta name="author" content="Jose Mondragon">
+<meta name="color-scheme" content="light dark">
 <style>
-  body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; color: #0f172a; }
+  /* Light by default, dark when the device asks for it. tests/themes.js reads the
+     contrast of every piece of text in both. */
+  :root { color-scheme: light dark; --page: #ffffff; --text: #0f172a; --soft: #334155; --muted: #475569; --box: #f1f5f9; --line: #e2e8f0; --button: #0f172a; --on-button: #ffffff; --done: #15803d; --link: #1d4ed8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0f172a; --text: #e2e8f0; --soft: #cbd5e1; --muted: #94a3b8; --box: #1e293b; --line: #334155; --button: #e2e8f0; --on-button: #0f172a; --done: #4ade80; --link: #93c5fd; }
+  }
+  body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; color: var(--text); background: var(--page); }
+  a { color: var(--link); }
   h1 { font-size: 30px; margin-bottom: 4px; }
   h2 { font-size: 21px; margin-top: 40px; }
-  .lead { font-size: 19px; color: #334155; }
-  .box { background: #f1f5f9; border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+  .lead { font-size: 19px; color: var(--soft); }
+  .box { background: var(--box); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
   ol li, ul li { margin-bottom: 10px; }
-  button { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; border: 0; background: #0f172a; color: #fff; cursor: pointer; }
-  #status { margin-left: 10px; color: #15803d; font-weight: 600; }
-  details { margin-top: 10px; font-size: 14px; color: #475569; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; border: 0; background: var(--button); color: var(--on-button); cursor: pointer; }
+  #status { margin-left: 10px; color: var(--done); font-weight: 600; }
+  details { margin-top: 10px; font-size: 14px; color: var(--muted); }
   textarea { width: 100%; height: 90px; margin-top: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
   a.drag { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #dc2626; color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; }
   .tool { font-weight: 600; }
-  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 15px; color: #475569; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 </style>
 </head>
 <body>

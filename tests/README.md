@@ -25,6 +25,9 @@ Scripts, run from `tests/`:
   Wikipedia, MDN, Excalidraw, GeoGebra, BBC.
 - `node popup.js`: the popup opened as a page aimed at the test tab, every button, the
   toggle command, the note on a browser page.
+- `node themes.js`: the setup page, the privacy page and the popup with the device set
+  to light and to dark; contrast of every text against its background, and the ring on
+  pressed popup buttons. Needs only the 8768 server.
 - `node bookmarklet.js`: the bookmark code from the served page on BBC, Wikipedia and
   GitHub, with `src/presenter.js` answered for the hosted URL; `HOSTED=1` uses the real
   hosted file.
