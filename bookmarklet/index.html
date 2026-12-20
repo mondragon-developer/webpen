@@ -26,10 +26,14 @@
   textarea { width: 100%; height: 90px; margin-top: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
   a.drag { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #dc2626; color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; }
   .tool { font-weight: 600; }
+  /* The mark has black in it, so it sits on a white plate that shows only in the dark. */
+  .brand { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+  .brand img { display: block; width: auto; height: 28px; padding: 3px; background: #ffffff; border-radius: 7px; }
   footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 </style>
 </head>
 <body>
+<p class="brand"><img src="brand-mark.png" alt="" width="25" height="28">MDragon Solutions</p>
 <h1>WebPenPresenter</h1>
 <p class="lead">Point, highlight and write on any web page while you share your screen. Your students see exactly what you mean.</p>
 <p>Made for teaching from an iPad with an Apple Pencil. It also works on a computer with a mouse. You set it up once, in about five minutes, and after that it is one tap away on every page.</p>
@@ -79,7 +83,7 @@
 
 <footer>
   <p>Everything happens in your browser. Nothing you draw or look at is sent anywhere. <a href="privacy.html">Privacy</a>.</p>
-  <p>WebPenPresenter is made by Jose Mondragon and is free and open source under the MIT License.</p>
+  <p>WebPenPresenter is a product of MDragon Solutions, made by Jose Mondragon. It is free and open source under the MIT License.</p>
 </footer>
 
 <script src="bookmarklet.js"></script>

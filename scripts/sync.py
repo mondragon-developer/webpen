@@ -14,6 +14,6 @@ shutil.rmtree(site, ignore_errors=True)
 site.mkdir()
 shutil.copyfile(src, site / "presenter.js")
 for page in (root / "bookmarklet").iterdir():
-    if page.suffix in (".html", ".js"):
+    if page.suffix in (".html", ".js", ".png"):
         shutil.copyfile(page, site / page.name)
 print("site/ assembled: " + ", ".join(sorted(p.name for p in site.iterdir())))

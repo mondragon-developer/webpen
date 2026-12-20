@@ -35,6 +35,7 @@ async function penInFrame(frame, x, y, id) {
   await T.shapeTests(page, "fixed");
   await T.inkTests(page, "fixed");
   await T.laserTests(page, "fixed");
+  await T.brandTests(page, "fixed");
   // A site lifts its own bottom-left buttons with this variable, so it must follow the
   // bar's real top when the bar wraps to more rows and when only the chip is left.
   const barTop = () => page.evaluate(() => {

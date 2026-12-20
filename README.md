@@ -120,6 +120,7 @@ python scripts/sync.py      # src/presenter.js -> extension/ and site/
 netlify deploy --prod       # publish site/ (setup page + presenter.js)
 python scripts/pack.py      # zip extension/ for the store
 python scripts/icons.py     # redraw the extension icons
+python scripts/brand.py     # rebuild the MDragon Solutions mark (pages, popup, bar pixels)
 node tests/demo.js && python scripts/gif.py   # re-record docs/demo.gif
 python scripts/video.py     # rebuild docs/linkedin.mp4 and .gif from video/iphone.mp4
 ```

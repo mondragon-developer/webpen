@@ -6,13 +6,17 @@
 <title>WebPenPresenter privacy</title>
 <meta name="color-scheme" content="light dark">
 <style>
-  :root { color-scheme: light dark; --page: #ffffff; --text: #0f172a; --link: #1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root { --page: #0f172a; --text: #e2e8f0; --link: #93c5fd; } }
+  :root { color-scheme: light dark; --page: #ffffff; --text: #0f172a; --muted: #475569; --link: #1d4ed8; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0f172a; --text: #e2e8f0; --muted: #94a3b8; --link: #93c5fd; } }
   body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: var(--text); background: var(--page); }
   a { color: var(--link); }
+  /* The mark has black in it, so it sits on a white plate that shows only in the dark. */
+  .brand { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+  .brand img { display: block; width: auto; height: 28px; padding: 3px; background: #ffffff; border-radius: 7px; }
 </style>
 </head>
 <body>
+<p class="brand"><img src="brand-mark.png" alt="" width="25" height="28">MDragon Solutions</p>
 <h1>WebPenPresenter privacy</h1>
 <p>WebPenPresenter, as a bookmark or as a browser extension, draws on top of the page you are looking at. That is all it does.</p>
 <ul>
@@ -22,6 +26,6 @@
   <li>The extension asks to run on all sites because you choose, at presentation time, which site to draw over, and because embedded frames must forward the pen to the page around them. Its script is present on every page but builds nothing, reads nothing and draws nothing until you press its toolbar button or keyboard shortcut.</li>
 </ul>
 <p><a href="./">Back to the setup page</a></p>
-<p>WebPenPresenter is made by Jose Mondragon and is free and open source under the MIT License.</p>
+<p>WebPenPresenter is a product of MDragon Solutions, made by Jose Mondragon. It is free and open source under the MIT License.</p>
 </body>
 </html>

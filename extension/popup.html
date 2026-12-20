@@ -28,6 +28,8 @@
   [data-size="normal"] .dot { width: 6px; height: 6px; }
   [data-size="thick"] .dot { width: 10px; height: 10px; }
   [data-size="bold"] .dot { width: 15px; height: 15px; }
+  .brand { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 11px; color: var(--muted); }
+  .brand img { display: block; width: auto; height: 18px; padding: 2px; background: #ffffff; border-radius: 5px; }
   #note { margin: 8px 0 0; color: var(--muted); min-height: 1.4em; }
   kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
 </style>
@@ -55,6 +57,7 @@
   <button type="button" id="clear" title="Erase every mark and line">Clear</button>
 </div>
 <p id="note"></p>
+<p class="brand"><img src="icons/brand-mark.png" alt="" width="16" height="18">MDragon Solutions</p>
 <script src="popup.js"></script>
 </body>
 </html>

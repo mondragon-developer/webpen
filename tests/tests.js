@@ -198,6 +198,50 @@ async function laserTests(page, name) {
   await clickShadow(page, 'button[data-size="normal"]');
 }
 
+// The maker's mark is the last thing on the bar: pixels on a white plate, named for a
+// screen reader, and no target of its own, so a touch on it is a touch on the bar.
+async function brandTests(page, name) {
+  const m = await page.evaluate(() => {
+    const root = document.querySelector(".presenter-host").shadowRoot;
+    const bar = root.querySelector(".presenter-bar"), mark = root.querySelector("canvas.presenter-mark");
+    if (!mark) return null;
+    const r = mark.getBoundingClientRect();
+    const d = mark.getContext("2d").getImageData(0, 0, mark.width, mark.height).data;
+    let orange = 0, dark = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 180 && d[i + 1] > 60 && d[i + 1] < 170 && d[i + 2] < 90) orange++;
+      if (d[i] < 70 && d[i + 1] < 70 && d[i + 2] < 70) dark++;
+    }
+    const hit = root.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return { last: bar.lastElementChild === mark, role: mark.getAttribute("role"), label: mark.getAttribute("aria-label"), title: mark.title,
+             box: Math.round(r.width) + "x" + Math.round(r.height), corner: [d[0], d[1], d[2], d[3]].join(","), orange, dark, hitsBar: hit === bar,
+             insideBar: r.right <= bar.getBoundingClientRect().right && r.bottom <= bar.getBoundingClientRect().bottom };
+  });
+  log(name + ": the MDragon Solutions mark closes the bar, named for a screen reader", !!m && m.last && m.insideBar && m.role === "img" && m.label === "MDragon Solutions" && /MDragon Solutions/.test(m.title) && m.box === "26x26", m);
+  log(name + ": the mark is drawn in its orange and black on a white plate", !!m && m.corner === "255,255,255,255" && m.orange > 40 && m.dark > 40, m && { corner: m.corner, orange: m.orange, dark: m.dark });
+  log(name + ": a touch on the mark lands on the bar, not on a control of its own", !!m && m.hitsBar);
+  // A screen exactly as tall as the buttons: the mark must not push the bar into a second column.
+  const size = page.viewportSize();
+  const fit = await page.evaluate(() => {
+    const root = document.querySelector(".presenter-host").shadowRoot;
+    return root.querySelectorAll(".presenter-bar button").length * (root.querySelector(".presenter-grip").offsetHeight + 4) + 28;
+  });
+  await page.setViewportSize({ width: size.width, height: fit }); await L.settle(page, 200);
+  await clickShadow(page, ".presenter-grip"); await L.settle(page, 100);
+  const u = await page.evaluate(() => {
+    const root = document.querySelector(".presenter-host").shadowRoot;
+    const box = (el) => el.getBoundingClientRect();
+    const grip = box(root.querySelector(".presenter-grip")), mark = box(root.querySelector(".presenter-mark"));
+    const others = Array.from(root.querySelectorAll(".presenter-bar button:not(.presenter-grip)")).map(box);
+    return { upright: root.querySelector(".presenter-bar").classList.contains("presenter-upright"),
+             columns: new Set(others.map((b) => Math.round(b.left))).size, sameRow: mark.top >= grip.top - 1 && mark.bottom <= grip.bottom + 1,
+             beside: mark.left >= grip.right, gripWide: Math.round(grip.width), below: others.every((b) => b.top >= grip.bottom) };
+  });
+  log(name + ": upright, the mark shares the grip's row and the bar stays one column", u.upright && u.columns === 1 && u.sameRow && u.beside && u.below && u.gripWide >= 28, u);
+  for (let i = 0; i < 3; i++) await clickShadow(page, ".presenter-grip");
+  await page.setViewportSize(size); await L.settle(page, 200);
+}
+
 async function dockBox(page) {
   return page.evaluate(() => {
     const root = document.querySelector(".presenter-host").shadowRoot;
@@ -286,4 +330,4 @@ function summary() {
   return fails;
 }
 
-module.exports = { RED, BLUE, BLACK, CLEAR, TINT, log, clickBar, drawTests, shapeTests, inkTests, laserTests, dockTests, summary };
+module.exports = { RED, BLUE, BLACK, CLEAR, TINT, log, clickBar, drawTests, shapeTests, inkTests, laserTests, brandTests, dockTests, summary };

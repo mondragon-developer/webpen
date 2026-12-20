@@ -38,12 +38,16 @@ const readText = () => {
   }
   const page = rgb(getComputedStyle(document.body).backgroundColor);
   const ratio = (a, b) => Math.round(((Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)) * 100) / 100;
+  const brand = Array.from(document.querySelectorAll(".brand")).map((b) => {
+    const img = b.querySelector("img");
+    return { text: b.textContent.trim(), loaded: !!img && img.complete && img.naturalWidth > 0, plate: img ? getComputedStyle(img).backgroundColor : null, height: img ? Math.round(img.getBoundingClientRect().height) : 0 };
+  });
   const pressed = Array.from(document.querySelectorAll('button[aria-pressed="true"]')).map((b) => {
     const style = getComputedStyle(b);
     const ring = /inset/.test(style.boxShadow) ? rgb(style.boxShadow) : null;
     return { ring: style.boxShadow, onFill: ring ? ratio(ring, rgb(style.backgroundColor)) : 0, onPage: ring ? ratio(ring, page) : 0 };
   });
-  return { found, pageLum: lum(page), pagePainted: page.a === 1, pressed };
+  return { found, pageLum: lum(page), pagePainted: page.a === 1, pressed, brand };
 };
 
 (async () => {
@@ -64,6 +68,7 @@ const readText = () => {
       T.log(tag + "every text reaches 4.5:1 (" + r.found.length + " read)", r.found.length > 0 && low.length === 0, low.length ? low : undefined);
       T.log(tag + "the page paints its own " + scheme + " background", r.pagePainted && (scheme === "dark" ? r.pageLum < 0.1 : r.pageLum > 0.8), { lum: Math.round(r.pageLum * 1000) / 1000 });
       if (name === "popup") T.log(tag + "pressed buttons carry a ring that reads on the fill and on the page (3:1)", r.pressed.length >= 2 && r.pressed.every((p) => p.onFill >= 3 && p.onPage >= 3), r.pressed);
+      T.log(tag + "the MDragon Solutions mark loads, small, on a white plate", r.brand.length === 1 && r.brand[0].text === "MDragon Solutions" && r.brand[0].loaded && r.brand[0].plate === "rgb(255, 255, 255)" && r.brand[0].height <= 36, r.brand);
       T.log(tag + "no page errors", errors.length === 0, errors.length ? errors : undefined);
       await ctx.close();
     }

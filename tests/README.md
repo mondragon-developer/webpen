@@ -25,7 +25,8 @@ Scripts, run from `tests/`:
   Wikipedia, MDN, Excalidraw, GeoGebra, BBC.
   `LOCAL=1` leaves the public sites out. On the first local page it also runs the ink
   checks (three pen colors, four line sizes measured in canvas rows) and the laser
-  timing (stays while the pen is down, gone within a second of the lift).
+  timing (stays while the pen is down, gone within a second of the lift), and that the
+  maker's mark closes the bar.
 - `node popup.js`: the popup opened as a page aimed at the test tab, every button, the
   toggle command, the note on a browser page.
 - `node themes.js`: the setup page, the privacy page and the popup with the device set

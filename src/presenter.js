@@ -146,6 +146,11 @@
     // turns white with the rest of an active button.
     ".presenter-size{min-width:36px;padding:4px 6px}",
     ".presenter-dot{display:block;margin:auto;border-radius:50%;background:currentColor;pointer-events:none}",
+    ".presenter-mark{width:26px;height:26px;margin:3px 5px;border-radius:7px;align-self:center;",
+    "pointer-events:none}",
+    // Upright, the mark shares the grip's cell, so it never costs the bar a row.
+    ".presenter-upright .presenter-grip{grid-area:1/1;min-width:28px;margin-right:34px}",
+    ".presenter-upright .presenter-mark{grid-area:1/1;justify-self:end;margin:3px 4px}",
     ".presenter-chip[hidden],.presenter-bar[hidden],.presenter-pill[hidden]{display:none}",
     "@media print{.presenter-canvas,.presenter-dock{display:none!important}}"
   ].join("");
@@ -161,6 +166,13 @@
     { id: "bold", name: "Bold", pen: 12, mark: 48, dot: 15 }
   ];
   var DEFAULT_SIZE = "normal";
+  /* The maker's mark at the end of the bar, a white plate MARK.size px square: one
+     character per pixel, its place in MARK.code picking six hex digits of MARK.colors. */
+  // MARK: written by scripts/brand.py, do not edit by hand
+  var MARK = { size: 52, code: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
+    colors: "fffffffffffefffefefefefefefdfcfdfdfdfdfcfbfcfcfcfbfbfbfbf9f8f6f2f1f1e9e6efe1daedd4cadcdad9e8cec4eac2b2cac8c7e0b09cb1b1b0e7997aca9b87d9825f9c9b9a91827bf56730e65e29d36337b86846cc5424b34b21866e636464637b5342933d1a6e301452525248433f3a3a393922161716140b0b0a070908060907060808060807060706050807",
+    px: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAGQWWQEACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEAANWZZZZWNAAECAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAMUaZWSSWZaUMAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAKUaZZSJAAJSaZaSKACEAAAAAAAAAAAAAAAAAAAAAAAAAAAADCAGQbZaULAAKKAALUaZbQDAEDAAAAAAAAAAAAAAAAAAAAAAAACEAAPWaaWNAALUbbULAANWaaWNAAGCAAAAAAAAAAAAAAAAAAAAAEAAMWdaWQAAKSbaddabSJADQbadULAAEAAAAAAAAAAAAAAAAAAACAKUddbSJAAQbddWQQWddcQAAKSdddSKADAAAAAAAAAAAAAAAAACASbdeVLAANWddcPAAAAQcddWNAAMWedcQAEAAAAAAAAAAAAAAAAASeeWNAAMVedcSIACEECAJSedeVLAAPceeQAAAAAAAAAAAAAAAAAAceWAAKVeeeVLAAEAAAAAAALVeeeSJAJcecAAAAAAAAAAAAAAAAAAcePAQceiWNAAGDAAFDRTAAAANciecQANecAAAAAAAAAAAAAAAAAAciNAcicQAAECDAADGARjcVNMABQciiWQicAAAAAAAAAAAAAAAAAAhiNAYiSAGAAAAAAAAAFhiicbNAAKViiiicAAAAAAAAAAAAAAAAAAhjPAYiVETmmmgAARlhhhiieddUMAANYjjhAAAAAAAAAAAAAAAAAAhjPAYjVAXtttpOAYonjjiiedWbaMUUASjhAAAAAAAAAAAAAAAAAAhjPAYjVAXqpptTAlnnjjiieedbaZZWEOjhAAAAAAAAAAAAAAAAAAhjPAfjXAXtolqfIonhjjiieeUQPQZUAPjhAAAAAAAAAAAAAAAAAAhnRAfnXFXtoYtlRplfjjiiedUAAALNAOnhAAAAAAAAAAAAAAAAAAlnRAfnXAXtoToogpfYjjicVWdWNLAAARnlAAAAAAAAAAAAAAAAAAlnRAgnlOXtqOmtppTYjjVAAAUZZSCTARnlAAAAAAAAAAAAAAAAAAloOFTnokXtuMYqppLYjjMEJGSUNAgkARolAAAAAAAAAAAAAAAAAAlpTAALggXqtOTtqnAYjjMAEDAAAXpgARpmAAAAAAAAAAAAAAAAAAmvpgOAALXtuOLptgAOjjcLEDAJJXqgARrmAAAAAAAAAAAAAAAAAAmtptoYKALRRKARRLAALVVSLBHIAXqgARqmAAAAAAAAAAAAAAAAAAmrTgtrmTAAAAAAAAADAAAADHAATmtkARqmAAAAAAAAAAAAAAAAAAltRATmttkRAAHHHDAAEGGJAARkttmTARtmAAAAAAAAAAAAAAAAAAlqkJAIXotqgLAAHAAAAHAALfproYKAAgqmAAAAAAAAAAAAAAAAAATttmTAALfptoXIAFHHHAIXottgOAARkttXAAAAAAAAAAAAAAAAAFATmttgOAARkttmTAAAATmttkRAALfptnXADAAAAAAAAAAAAAAAAAFAKYotoYKAATmttkTTkttmTAAJXotpYKADAAAAAAAAAAAAAAAAAAAHAAOgttmTAAKYottttoYKAATmttgOAAHAAAAAAAAAAAAAAAAAAAAADIAARlttkRAAOgoogOAARkttmRAAIDAAAAAAAAAAAAAAAAAAAAAAAAFHAAXntqfLAALLAALYpsoXFAFFAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDAKYoroXIAAIXorpYLAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAOgttmXXmttgOAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIAARmtrttmTAAHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFADXllXDAFFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" };
+  // MARK end
   var MAX_UNDO = 40;
   var state = { on: false, mode: "laser", allInput: false, color: "red", size: DEFAULT_SIZE, fill: false,
                 dock: { edge: "bottom", at: 0 }, folded: false };
@@ -284,6 +296,23 @@
     return b;
   }
 
+  function brandMark() {
+    var mark = el("canvas", "presenter-mark");
+    mark.width = mark.height = MARK.size;
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "MDragon Solutions");
+    mark.title = "WebPenPresenter by MDragon Solutions";
+    var g = mark.getContext("2d");
+    var image = g.createImageData(MARK.size, MARK.size);
+    for (var i = 0; i < MARK.px.length; i++) {
+      var at = MARK.code.indexOf(MARK.px.charAt(i)) * 6;
+      for (var k = 0; k < 3; k++) image.data[i * 4 + k] = parseInt(MARK.colors.substr(at + k * 2, 2), 16);
+      image.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(image, 0, 0);
+    return mark;
+  }
+
   var modeButtons = {};
   var fingerButton, colorButton, colorSwatch, colorLabel, fillButton;
   var sizeButtons = {};
@@ -375,6 +404,7 @@
     bar.appendChild(button("Clear", "Erase every mark and line", clear));
     bar.appendChild(fingerButton);
     bar.appendChild(button("Hide", "Hide the tools and the overlay", function () { setOn(false); }));
+    bar.appendChild(brandMark());
 
     dock = el("div", "presenter-dock");
     dock.appendChild(chip);
@@ -441,7 +471,7 @@
       var first = bar.firstChild;
       var row = (first ? first.offsetHeight : 32) + 4;
       var rows = Math.max(1, Math.floor((h - 2 * DOCK_GAP - 8 + 4) / row));
-      bar.style.gridTemplateRows = "repeat(" + Math.min(rows, bar.children.length) + ", auto)";
+      bar.style.gridTemplateRows = "repeat(" + Math.min(rows, bar.children.length - 1) + ", auto)";
       bar.style.maxWidth = "none";
     } else {
       bar.style.gridTemplateRows = "";

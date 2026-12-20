@@ -16,6 +16,43 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-20 - MDragon Solutions mark on the bar, the setup page, the privacy page and the popup
+
+On the branch `claude/vigilant-galileo-lurv43` only. Not deployed, not on `master`, and
+not copied to the lessons site or StaTools: waiting for the user to approve the look.
+
+- Requested by the user: the company's small logo on WebPenPresenter, and at one side
+  of the bar while the bar shows. The company name stays "MDragon Solutions".
+- Source image: `brand/mdragon-solutions-mark.png` (the transparent hexagon mark, the
+  same file QTI Pack Creator uses). `python scripts/brand.py` makes everything else
+  from it; `--check` fails when an output is stale.
+- Bar: the mark is the last child of the bar, 26 px, on a white plate with rounded
+  corners (half of the mark is black and would vanish on the dark bar). It is a canvas
+  painted from pixels kept inside `presenter.js` (`MARK`: 52 x 52, one character per
+  pixel into a 48-colour palette, about 3 KB), so the overlay is still one file, makes
+  no request, and a page whose policy blocks images cannot block it. `role="img"`,
+  `aria-label="MDragon Solutions"`, `pointer-events:none`: it is not a control, and a
+  touch on it is a touch on the bar.
+- Layout: along the top or bottom the mark follows Hide. Upright it shares the grip's
+  grid cell (grip left, mark right), because a cell of its own pushed an 18-button bar
+  into a second column on a 700 px tall screen. The upright bar is as wide as before
+  (widest button plus padding). Folded, only the pill shows, without the mark.
+- Pages: `bookmarklet/brand-mark.png` and `extension/icons/brand-mark.png` (56 px tall,
+  5 KB) with the line "MDragon Solutions" above the title of the setup and privacy
+  pages and at the foot of the popup, the image on the same white plate so it reads in
+  both colour schemes. The footers now say "a product of MDragon Solutions, made by
+  Jose Mondragon". `scripts/sync.py` copies `.png` into `site/` as well.
+- `presenter.js` grew from 52,828 to about 57,300 bytes.
+- Checked here: `LOCAL=1 node suite.js` 64 pass, 1 fail (the cross-origin frame, no
+  network); four new checks (mark last on the bar and labelled, its pixels, a touch
+  lands on the bar, upright it shares the grip's row and the bar stays one column).
+  `node themes.js` 26 pass (mark loads on its plate, three pages, both schemes).
+  `node popup.js` 15 pass, 1 fail (the shortcut, as before). axe-core, WCAG 2.2 A and
+  AA, both schemes: no violations on the three pages or the bar. Looked at screenshots
+  of the bar along the bottom, upright on a tablet, and wrapped on a phone.
+- Not checked: the real iPad. Along the bottom the mark adds 36 px to the bar; on the
+  1024 px wide test screen the bar is 962 px of the 1000 available, one row.
+
 ### 2026-12-19 - Lessons site and StaTools carry the new file, both deployed
 
 - Both repos were added to the session. Their copies were byte-identical to the file
@@ -608,6 +645,10 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Next Steps
 
+- [ ] The 2026-12-20 mark is on the branch only. Once the user approves: `python
+      scripts/sync.py`, deploy `site/` (it now ships `brand-mark.png`), fast-forward
+      `master`, then copy `src/presenter.js` unchanged to `statools` and
+      `Statistics-Lessons-Netlify` and log it in each.
 - [ ] `HOSTED=1 node bookmarklet.js` from `tests/` on a machine that reaches Wikipedia,
       BBC and GitHub, then the iPad check below.
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
