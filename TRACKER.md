@@ -16,10 +16,39 @@ site (https://statistics-lessons.netlify.app), where the file is also deployed a
 
 ## Completed
 
+### 2026-12-22 - Mark deployed; master, the lessons site and StaTools carry it
+
+- The user approved the look of the 2026-12-20 mark and asked for all three steps.
+- Hosted site: `python scripts/sync.py`, then `site/` and `netlify.toml` sent through
+  the Netlify API. Deploy `6b29dbd63fababeb01e76f71`, production, ready; the one
+  before it, for a rollback, is `6b270b93def71708770c95cd`. Checked after the deploy:
+  `presenter.js` on `webpen.mdragon.studio` and on `webpen-presenter.netlify.app` has
+  the SHA-1 of `src/` (`35fedf2a...`, 57,289 bytes); `brand-mark.png` is served as
+  `image/png` and equals the repo's; the headers on the script are unchanged (open
+  CORS, five minute cache, nosniff); `netlify.toml` answers 404. In a browser: the
+  setup page loads in both colour schemes with the mark and no errors, and the
+  bookmark code it hands out, run on a local page, fetched the hosted file and showed
+  the bar ending in the mark (26 px, labelled, orange pixels present).
+- `master` fast-forwarded to this branch.
+- `src/presenter.js` copied unchanged to `statools` (`public/presenter.js`, commit
+  `613800d`) and `Statistics-Lessons-Netlify` (`public/shared/presenter.js`, commit
+  `37e302e`, with a line in its teacher guide, developer guide and tracker). Before
+  the merge, each served locally at tablet and phone sizes with a synthetic pen: the
+  mark inside the bar, four size buttons, black bold and red fine lines, laser held
+  and then gone after the lift, no page errors; StaTools lint and its 55 unit tests
+  pass. Both `main` branches fast-forwarded at the user's request. Netlify: lessons
+  deploy `6b29dc554ec49a4bbd22c53a`, production, ready, nine functions, and its
+  `/shared/presenter.js` has the SHA-1 of `src/`. Vercel: the production deployment
+  for `613800d` reports success. Neither live page was opened in a browser from the
+  session (their hosts are not reachable from it).
+- State: this repo, the hosted file, the lessons site and StaTools carry the same
+  `presenter.js`. The extension zip was rebuilt with the mark and is still not
+  uploaded to the store.
+
 ### 2026-12-20 - MDragon Solutions mark on the bar, the setup page, the privacy page and the popup
 
-On the branch `claude/vigilant-galileo-lurv43` only. Not deployed, not on `master`, and
-not copied to the lessons site or StaTools: waiting for the user to approve the look.
+Built on the branch `claude/vigilant-galileo-lurv43` and shown to the user first;
+approved and deployed on 2026-12-22 (entry above).
 
 - Requested by the user: the company's small logo on WebPenPresenter, and at one side
   of the bar while the bar shows. The company name stays "MDragon Solutions".
@@ -645,18 +674,17 @@ not copied to the lessons site or StaTools: waiting for the user to approve the 
 
 ## Next Steps
 
-- [ ] The 2026-12-20 mark is on the branch only. Once the user approves: `python
-      scripts/sync.py`, deploy `site/` (it now ships `brand-mark.png`), fast-forward
-      `master`, then copy `src/presenter.js` unchanged to `statools` and
-      `Statistics-Lessons-Netlify` and log it in each.
+- [ ] On the iPad, the 2026-12-20 mark: the bar along the bottom still fits one row
+      in landscape (the mark adds 36 px), and upright the grip beside the mark is
+      still easy to grab with the Pencil and with a finger.
 - [ ] `HOSTED=1 node bookmarklet.js` from `tests/` on a machine that reaches Wikipedia,
       BBC and GitHub, then the iPad check below.
 - [ ] Keep `webpen-presenter.netlify.app` serving `/presenter.js`: bookmarks made before
       the move carry that address inside them. Do not rename or delete the Netlify
       site, and do not redirect that file.
 - [ ] Open the lessons site and StaTools once with `?present=1` and confirm the bar
-      with the four size dots shows; the 2026-12-19 deploys were confirmed through the
-      hosts' APIs only.
+      with the four size dots and the mark shows; the 2026-12-19 and 2026-12-22
+      deploys were confirmed through the hosts' APIs only.
 - [ ] On the iPad, the 2026-12-19 changes: the laser goes soon after the lift and two
       quick strokes still join (`LASER_HOLD`); black ink; each size dot with the Pencil
       and with a finger; the wrapped bar when the iPad is upright.
